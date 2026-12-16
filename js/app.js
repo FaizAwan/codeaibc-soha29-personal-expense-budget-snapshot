@@ -56,7 +56,7 @@
         elements.totalIncome.textContent = `$${income.toFixed(2)}`;
         elements.totalExpense.textContent = `$${expense.toFixed(2)}`;
 
-        elements.totalBalance.className = balance >= 0 ? 'amount positive' : 'amount negative';
+        elements.totalBalance.className = 'amount ' + (balance >= 0 ? 'positive' : 'negative');
     }
 
     function renderList() {
@@ -66,7 +66,7 @@
             return t.type === currentFilter;
         });
 
-        filtered.sort((a,b)=> new Date(b.date) - new Date(a.date));
+        filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
 
         filtered.forEach(t => {
             const li = document.createElement('li');
@@ -105,53 +105,47 @@
     }
 
     function renderCategoryBars() {
-        const categories = ['Food','Tech','Travel','Bills','Freelance'];
-        const expenseTotal = transactions.filter(t=>t.type==='expense')
-                                         .reduce((s,t)=>s+t.amount,0);
+        const categories = ['Food', 'Tech', 'Travel', 'Bills', 'Freelance'];
+        const expenseTotal = transactions
+            .filter(t => t.type === 'expense')
+            .reduce((s, t) => s + t.amount, 0);
+
         const totals = {};
-        categories.forEach(cat => totals[cat]=0);
-        transactions.forEach(t=>{
-            if(t.type==='expense') totals[t.category] = (totals[t.category]||0)+t.amount;
+        categories.forEach(cat => totals[cat] = 0);
+
+        transactions.forEach(t => {
+            if (t.type === 'expense') {
+                totals[t.category] = (totals[t.category] || 0) + t.amount;
+            }
         });
 
         elements.categoryBars.innerHTML = '';
         categories.forEach(cat => {
+            const percent = expenseTotal ? ((totals[cat] / expenseTotal) * 100).toFixed(1) : 0;
             const bar = document.createElement('div');
             bar.className = 'bar';
-            const label = document.createElement('span');
-            label.className = 'bar__label';
-            label.textContent = cat;
-            const track = document.createElement('div');
-            track.className = 'bar__track';
-            const fill = document.createElement('div');
-            fill.className = 'bar__fill';
-            const percent = expenseTotal ? (totals[cat]/expenseTotal)*100 : 0;
-            fill.style.width = `${percent}%`;
-            track.appendChild(fill);
-            bar.append(label, track);
+            bar.title = `${cat}: ${percent}%`;
+            const span = document.createElement('span');
+            span.style.width = `${percent}%`;
+            span.textContent = `${cat} (${percent}%)`;
+            bar.appendChild(span);
             elements.categoryBars.appendChild(bar);
         });
     }
 
     function addTransaction(e) {
         e.preventDefault();
-        const desc = elements.descInput.value.trim();
-        const amount = parseFloat(elements.amountInput.value);
-        const type = elements.typeInput.value;
-        const category = elements.categoryInput.value;
-        const date = elements.dateInput.value;
-
-        if (!desc || isNaN(amount) || !date) return;
-
-        const newTx = {
+        const newT = {
             id: Date.now(),
-            desc,
-            amount,
-            type,
-            category,
-            date
+            desc: elements.descInput.value.trim(),
+            amount: parseFloat(elements.amountInput.value),
+            type: elements.typeInput.value,
+            category: elements.categoryInput.value,
+            date: elements.dateInput.value
         };
-        transactions.unshift(newTx);
+        if (!newT.desc || isNaN(newT.amount) || !newT.date) return;
+
+        transactions.push(newT);
         saveTransactions(transactions);
         renderAll();
         elements.form.reset();
@@ -164,16 +158,16 @@
         renderAll();
     }
 
-    function setFilter(e) {
-        elements.filterButtons.forEach(btn => btn.classList.remove('active'));
-        e.target.classList.add('active');
-        currentFilter = e.target.dataset.filter;
+    function setFilter(filter) {
+        currentFilter = filter;
+        elements.filterButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.filter === filter));
         renderList();
     }
 
     function resetData() {
-        if (!confirm('Reset to sample data?')) return;
-        transactions = [...sampleData];
+        if (!confirm('Reset to sample data? All current transactions will be lost.')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        transactions = sampleData.map(d => ({ ...d, id: Date.now() + Math.random() }));
         saveTransactions(transactions);
         renderAll();
     }
@@ -186,10 +180,11 @@
 
     // Event listeners
     elements.form.addEventListener('submit', addTransaction);
-    elements.filterButtons.forEach(btn => btn.addEventListener('click', setFilter));
+    elements.filterButtons.forEach(btn =>
+        btn.addEventListener('click', () => setFilter(btn.dataset.filter))
+    );
     elements.resetBtn.addEventListener('click', resetData);
 
     // Initial render
     renderAll();
 })();
-</script>
