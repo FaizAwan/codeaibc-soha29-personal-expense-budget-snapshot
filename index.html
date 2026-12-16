@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LedgerDark – Personal Finance Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+    <header class="header">
+        <h1 class="logo">LedgerDark</h1>
+        <p class="subtitle">Track income & expenses instantly – no login required.</p>
+        <button id="resetBtn" class="btn btn--reset">Reset Sample Data</button>
+    </header>
+
+    <section class="summary">
+        <div class="card" id="balanceCard">
+            <h2 class="card__title">Total Balance</h2>
+            <p class="card__value" id="totalBalance">$0.00</p>
+        </div>
+        <div class="card" id="incomeCard">
+            <h2 class="card__title">Total Income</h2>
+            <p class="card__value" id="totalIncome">$0.00</p>
+        </div>
+        <div class="card" id="expenseCard">
+            <h2 class="card__title">Total Expenses</h2>
+            <p class="card__value" id="totalExpense">$0.00</p>
+        </div>
+    </section>
+
+    <main class="dashboard">
+        <section class="left">
+            <form id="transactionForm" class="form">
+                <h2 class="form__title">Add Transaction</h2>
+
+                <label class="field">
+                    <span class="field__label">Description</span>
+                    <input type="text" id="descInput" required placeholder="e.g., Salary, Groceries">
+                </label>
+
+                <label class="field">
+                    <span class="field__label">Amount</span>
+                    <input type="number" id="amountInput" required step="0.01" placeholder="e.g., 500.00">
+                </label>
+
+                <label class="field">
+                    <span class="field__label">Type</span>
+                    <select id="typeInput" required>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span class="field__label">Category</span>
+                    <select id="categoryInput" required>
+                        <option value="Food">Food</option>
+                        <option value="Tech">Tech</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Bills">Bills</option>
+                        <option value="Freelance">Freelance</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span class="field__label">Date</span>
+                    <input type="date" id="dateInput" required>
+                </label>
+
+                <button type="submit" class="btn btn--primary">Add</button>
+            </form>
+
+            <section class="breakdown">
+                <h2 class="breakdown__title">Spending by Category</h2>
+                <div id="categoryBars" class="bars"></div>
+            </section>
+        </section>
+
+        <section class="right">
+            <div class="filter">
+                <button class="filter__btn active" data-filter="all">All</button>
+                <button class="filter__btn" data-filter="income">Income</button>
+                <button class="filter__btn" data-filter="expense">Expense</button>
+            </div>
+            <ul id="transactionList" class="list"></ul>
+        </section>
+    </main>
+
+    <script src="./js/app.js"></script>
+</body>
+</html>

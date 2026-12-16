@@ -1,2 +1,5 @@
-# codeaibc-soha29-personal-expense-budget-snapshot
-Personal Expense &amp; Budget Snapshot by Soha Zehra
+# Personal Expense & Budget Snapshot
+
+Built by **Soha Zehra** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/soha29/personal-expense-budget-snapshot/
